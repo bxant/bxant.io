@@ -60,7 +60,6 @@
   h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
   ul { list-style: none; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
-  .mono { font-family: var(--mono); }
 
   .skip {
     position: absolute; left: 12px; top: -60px; z-index: 30;
@@ -215,23 +214,19 @@
   .case-body dt { font: 400 12px/2 var(--mono); color: var(--accent); }
   .case-body dd { font-size: 15px; line-height: 1.55; color: var(--muted); }
 
-  /* Projects */
-  .projects { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .project { display: flex; flex-direction: column; padding: 20px; border: 1px solid var(--line); border-radius: 10px; }
+  /* Open source */
+  .project { margin-top: 24px; padding: 20px; border: 1px solid var(--line); border-radius: 10px; }
   .project header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .project h3 { font-size: 16px; line-height: 1.35; font-weight: 600; }
-  .project time { font: 400 12px/1 var(--mono); color: var(--muted); }
   .project .tag { font: 400 12px/1.4 var(--mono); color: var(--ok); text-align: right; }
-  .project.wide { grid-column: 1 / -1; }
-  .project.wide p { max-width: 68ch; }
-  .project p { margin: 8px 0 14px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+  .project p { max-width: 68ch; margin: 8px 0 14px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
   .project p + p { margin-top: 0; }
   .project .chips { margin-bottom: 14px; }
-  .project .go { margin-top: auto; display: flex; gap: 14px; font: 400 13px/1.5 var(--mono); }
+  .project .go { display: flex; gap: 14px; font: 400 13px/1.5 var(--mono); }
   .project .go a { color: var(--accent); text-underline-offset: 3px; }
 
   /* Now */
-  .now { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; }
+  .now { margin-top: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
   .now b { display: block; font: 400 12px/1.5 var(--mono); color: var(--accent); margin-bottom: 4px; }
   .now p { font-size: 15px; line-height: 1.55; color: var(--muted); }
 
@@ -303,7 +298,7 @@
   @media (max-width: 620px) {
     .bar { padding: 0 14px; }
     .bar-left .hide-sm, .bar kbd { display: none; }
-    .caps, .projects, .now { grid-template-columns: minmax(0, 1fr); }
+    .caps, .now { grid-template-columns: minmax(0, 1fr); }
     .toolkit div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     .job { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .case-body { padding: 0 0 20px; }
@@ -353,7 +348,7 @@
       <a href="#skills"><span>02</span>Skills</a>
       <a href="#experience"><span>03</span>Experience</a>
       <a href="#work"><span>04</span>Selected work</a>
-      <a href="#projects"><span>05</span>Personal projects</a>
+      <a href="#open-source"><span>05</span>Open source</a>
       <a href="#now"><span>06</span>Now</a>
     </nav>
 
@@ -561,50 +556,21 @@
       </div>
     </section>
 
-    <section id="projects">
-      <div class="eyebrow">05 / personal projects</div>
-      <h2>Things I build on my own time</h2>
-      <p class="lede">An ongoing open-source app, and small products for problems I actually have.</p>
+    <section id="open-source">
+      <div class="eyebrow">05 / open source</div>
+      <h2>What I'm building in the open</h2>
+      <p class="lede">An ongoing project, free to use and open to contributions.</p>
 
-      <div class="projects">
-        <article class="project wide">
-          <header><h3>heyBuddy</h3><span class="tag">open source, ongoing</span></header>
-          <p>Free flashcard and American Sign Language (ASL) learning app for nonspeaking, autistic, and neurodivergent learners, and the people who learn with them. It has everyday signs in short clips, picture cards for asking, a talk board, and sets you make yourself, with no accounts, analytics, ads, or scores.</p>
-          <p>I'm still building it in the open. Contributions are welcome, and so are reviews by Deaf, autistic, and nonspeaking people.</p>
-          <ul class="chips"><li>TypeScript</li><li>React Native</li><li>Expo</li><li>Accessibility</li><li>MIT-licensed code</li></ul>
-          <div class="go">
-            <a href="https://bxant.github.io/heybuddy/" target="_blank" rel="noopener">Live</a>
-            <a href="https://github.com/bxant/heybuddy" target="_blank" rel="noopener">Source</a>
-          </div>
-        </article>
-        <article class="project">
-          <header><h3>Happy Camper</h3><time>2026</time></header>
-          <p>Campsite planning app for searching, saving, and organizing reservations. A Node proxy keeps API keys off the client, and each integration lives in its own backend module.</p>
-          <ul class="chips"><li>React</li><li>Node.js</li><li>Express</li><li>Google OAuth</li></ul>
-          <div class="go"><a href="https://github.com/bxant/happy-camper" target="_blank" rel="noopener">Source</a></div>
-        </article>
-        <article class="project">
-          <header><h3>Spotify Curator</h3><time>2026</time></header>
-          <p>Suggests playlists from very large Liked Songs libraries, using play history, artist, genre, and musical key, then creates the ones you pick as private playlists.</p>
-          <ul class="chips"><li>TypeScript</li><li>Vite</li><li>Spotify Web API</li><li>OAuth PKCE</li><li>Vitest</li></ul>
-          <div class="go"><a href="https://github.com/bxant/spotify-curator" target="_blank" rel="noopener">Source</a></div>
-        </article>
-        <article class="project">
-          <header><h3>Meal Prepper</h3><time>2026</time></header>
-          <p>Local-first mobile app in active development. Turns recipes into shopping lists, with nutrition estimates from a bundled offline table based on USDA data.</p>
-          <ul class="chips"><li>React Native</li><li>Expo</li><li>TypeScript</li><li>SQLite</li></ul>
-          <div class="go"><a href="https://github.com/bxant/meal-prepper" target="_blank" rel="noopener">Source</a></div>
-        </article>
-        <article class="project">
-          <header><h3>Immersive Fractal Gallery</h3><time>2025</time></header>
-          <p>Full-screen fractal visuals that approximate patterns like the Julia set with CSS animation and gradients, so it stays lightweight in the browser.</p>
-          <ul class="chips"><li>HTML</li><li>CSS</li><li>Animation</li></ul>
-          <div class="go">
-            <a href="https://bxant.github.io/immersive-fractal-gallery/" target="_blank" rel="noopener">Live</a>
-            <a href="https://github.com/bxant/immersive-fractal-gallery" target="_blank" rel="noopener">Source</a>
-          </div>
-        </article>
-      </div>
+      <article class="project">
+        <header><h3>heyBuddy</h3><span class="tag">open source, ongoing</span></header>
+        <p>Free flashcard and American Sign Language (ASL) learning app for nonspeaking, autistic, and neurodivergent learners, and the people who learn with them. It has everyday signs in short clips, picture cards for asking, a talk board, and sets you make yourself, with no accounts, analytics, ads, or scores.</p>
+        <p>Contributions are welcome, and so are reviews by Deaf, autistic, and nonspeaking people.</p>
+        <ul class="chips"><li>TypeScript</li><li>React Native</li><li>Expo</li><li>Accessibility</li><li>MIT-licensed code</li></ul>
+        <div class="go">
+          <a href="https://bxant.github.io/heybuddy/" target="_blank" rel="noopener">Live</a>
+          <a href="https://github.com/bxant/heybuddy" target="_blank" rel="noopener">Source</a>
+        </div>
+      </article>
     </section>
 
     <section id="now">
@@ -612,8 +578,7 @@
       <h2>What I'm up to</h2>
       <div class="now">
         <div><b>looking for</b><p>Software engineering roles, especially backend, integration, or full-stack work.</p></div>
-        <div><b>building</b><p>heyBuddy, my ongoing open-source project, plus Meal Prepper and Spotify Curator.</p></div>
-        <div><b>learning</b><p>C and embedded systems. Completed Arm's Embedded Systems Essentials series on edX.</p></div>
+        <div><b>building</b><p>heyBuddy, my ongoing open-source project.</p></div>
         <div><b>off the clock</b><p>Hiking, camping, running, guitar, and three cats: Mochi, Luna, and Kiko.</p></div>
       </div>
 
@@ -670,6 +635,7 @@
     readLine: 190,   // a section is "current" once its top is this close to the top of the window
     slack: 48,       // extra distance back before the previous section is current again
     edge: 32,        // this close to the end counts as the end
+    tail: 120,       // least scroll given to each of the last sections when the page ends before they reach the top
     settle: 200      // a jump is over once the page has been still this long
   };
   var nav = document.querySelector('.nav');
@@ -726,12 +692,16 @@
   function atTop() { return after.getBoundingClientRect().top >= parseFloat(getComputedStyle(nav).top) + nav.offsetHeight; }
   function atEnd() { return pageY() >= maxY() - TUNE.edge; }
 
+  // Where section i becomes current. Short last sections can't scroll up to readLine, so they get their turn before the end.
+  function startOf(i) {
+    var top = sections[i].getBoundingClientRect().top + window.scrollY;
+    return Math.min(top - TUNE.readLine, maxY() - TUNE.edge - (last - i) * TUNE.tail);
+  }
   function findSection() {
-    if (atEnd() || (current === last && pageY() >= maxY() - TUNE.edge - TUNE.slack)) { return last; }
+    var y = pageY();
     var i = last;
-    while (i > 0 && sections[i].getBoundingClientRect().top > TUNE.readLine) { i--; }
-    if (i < current && sections[current].getBoundingClientRect().top <= TUNE.readLine + TUNE.slack) { return current; }
-    return i;
+    while (i > 0 && y < startOf(i)) { i--; }
+    return i < current && y >= startOf(current) - TUNE.slack ? current : i;
   }
 
   function onScroll() {
@@ -810,8 +780,8 @@
     { label: 'Skills', hint: 'section', keys: 'java sql rest api react toolkit stack', run: jump('skills') },
     { label: 'Experience', hint: 'section', keys: 'eq technologic waymo uci education', run: jump('experience') },
     { label: 'Selected work', hint: 'section', keys: 'case studies migration alcon rolls-royce northrop', run: jump('work') },
-    { label: 'Personal projects', hint: 'section', keys: 'heybuddy asl sign language flashcards open source accessibility happy camper spotify meal prepper fractal', run: jump('projects') },
-    { label: 'Now', hint: 'section', keys: 'contact hire learning', run: jump('now') },
+    { label: 'Open source', hint: 'section', keys: 'heybuddy asl sign language flashcards accessibility project', run: jump('open-source') },
+    { label: 'Now', hint: 'section', keys: 'contact hire', run: jump('now') },
     { label: 'GitHub', hint: 'link', keys: 'code bxant', run: open('https://github.com/bxant') },
     { label: 'LinkedIn', hint: 'link', keys: 'profile', run: open('https://www.linkedin.com/in/bryant-flores-9510b61bb/') },
     { label: 'Send an email', hint: 'link', keys: 'contact mail', run: function () { location.href = 'mailto:bryant.flores.07@gmail.com'; } },
