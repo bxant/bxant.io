@@ -682,6 +682,8 @@
   }
   function hideBar() {
     if (!narrow.matches || touching || jumping || atTop() || atEnd() || nav.querySelector(':focus-visible')) { return; }
+    clearTimeout(peekTimer);
+    peekTimer = 0;
     away = true;
     nav.classList.add('away');
     resetTravel();
@@ -691,6 +693,16 @@
   var after = document.querySelector('.links');
   function atTop() { return after.getBoundingClientRect().top >= parseFloat(getComputedStyle(nav).top) + nav.offsetHeight; }
   function atEnd() { return pageY() >= maxY() - TUNE.edge; }
+
+  // Reading on brings a heading up to the bar. The extra bar height gives the fade time to finish.
+  var headings = Array.prototype.slice.call(document.querySelectorAll('main h2, main h3'));
+  function meetsHeading() {
+    var bar = nav.getBoundingClientRect();
+    return headings.some(function (h) {
+      var box = h.getBoundingClientRect();
+      return box.top < bar.bottom + bar.height && box.bottom > bar.top;
+    });
+  }
 
   // Where section i becomes current. Short last sections can't scroll up to readLine, so they get their turn before the end.
   function startOf(i) {
@@ -718,7 +730,10 @@
       setActive(next);
     }
     if (atTop() || atEnd()) { showBar(); }
-    else if (away || peekTimer) { if (high - y >= TUNE.showAfter) { showBar(); } }
+    else if (away || peekTimer) {
+      if (high - y >= TUNE.showAfter) { showBar(); }
+      else if (peekTimer && !goingUp && meetsHeading()) { hideBar(); }
+    }
     else if (y - low >= TUNE.hideAfter) { hideBar(); }
   }
 
