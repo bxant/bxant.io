@@ -33,6 +33,7 @@
     --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --mono: 'Geist Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
     --bar: 40px;
+    --tabs: 42px;
   }
   [data-theme="light"] {
     --bg: #f7f5f0;
@@ -59,11 +60,10 @@
   h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
   ul { list-style: none; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
-  .mono { font-family: var(--mono); }
 
   .skip {
     position: absolute; left: 12px; top: -60px; z-index: 30;
-    background: var(--accent); color: #101214; padding: 8px 12px; border-radius: 6px;
+    background: var(--accent); color: var(--bg); padding: 8px 12px; border-radius: 6px;
   }
   .skip:focus { top: 6px; }
 
@@ -206,7 +206,7 @@
   .case-title { display: block; font-size: 17px; line-height: 1.4; font-weight: 600; letter-spacing: -.01em; }
   .case summary:hover .case-title { color: var(--accent); }
   .case .result { display: block; margin-top: 3px; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
-  .chev { font: 400 15px/1.7 var(--mono); color: var(--muted); transition: transform .15s ease; }
+  .chev { align-self: start; font: 400 15px/1.7 var(--mono); color: var(--muted); transition: transform .15s ease; }
   .case[open] .chev { transform: rotate(90deg); }
   .case-body { padding: 0 26px 22px 56px; }
   .case-body dl { display: grid; gap: 10px; margin-bottom: 14px; }
@@ -214,19 +214,19 @@
   .case-body dt { font: 400 12px/2 var(--mono); color: var(--accent); }
   .case-body dd { font-size: 15px; line-height: 1.55; color: var(--muted); }
 
-  /* Projects */
-  .projects { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .project { display: flex; flex-direction: column; padding: 20px; border: 1px solid var(--line); border-radius: 10px; }
+  /* Open source */
+  .project { margin-top: 24px; padding: 20px; border: 1px solid var(--line); border-radius: 10px; }
   .project header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .project h3 { font-size: 16px; line-height: 1.35; font-weight: 600; }
-  .project time { font: 400 12px/1 var(--mono); color: var(--muted); }
-  .project p { margin: 8px 0 14px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+  .project .tag { font: 400 12px/1.4 var(--mono); color: var(--ok); text-align: right; }
+  .project p { max-width: 68ch; margin: 8px 0 14px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+  .project p + p { margin-top: 0; }
   .project .chips { margin-bottom: 14px; }
-  .project .go { margin-top: auto; display: flex; gap: 14px; font: 400 13px/1.5 var(--mono); }
+  .project .go { display: flex; gap: 14px; font: 400 13px/1.5 var(--mono); }
   .project .go a { color: var(--accent); text-underline-offset: 3px; }
 
   /* Now */
-  .now { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; }
+  .now { margin-top: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
   .now b { display: block; font: 400 12px/1.5 var(--mono); color: var(--accent); margin-bottom: 4px; }
   .now p { font-size: 15px; line-height: 1.55; color: var(--muted); }
 
@@ -265,16 +265,29 @@
   .cmd-empty { padding: 12px 10px; font-size: 14px; color: var(--muted); }
 
   @media (max-width: 960px) {
-    .frame { display: block; padding: var(--bar) 20px 0; }
-    .side { position: static; height: auto; padding: 32px 0 0; overflow: visible; }
+    /* Room for the section bar goes on the targets, not on the page: as page padding it would make
+       the browser scroll away from the reader's place whenever a link inside the stuck bar gets focus. */
+    html { scroll-padding-top: var(--bar); }
+    section, main a, summary, .links a { scroll-margin-top: calc(var(--tabs) + 16px); }
+    .frame { display: block; padding: calc(var(--bar) + 32px) 20px 0; }
+    /* No box of its own, so the section bar can stick for the whole page. */
+    .side { display: contents; }
+    /* Section bar: sticks under the status bar. The script adds .away while someone reads on. */
     .nav {
-      display: flex; gap: 2px; margin: 24px -20px 0; padding: 0 20px;
-      overflow-x: auto; border-block: 1px solid var(--line);
+      position: sticky; top: var(--bar); z-index: 10; height: var(--tabs);
+      display: flex; gap: 2px; margin: 24px -20px 0; padding: 0 10px;
+      overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+      background: var(--bg); border-block: 1px solid var(--line);
+      transition: opacity var(--fade, 0s) ease;
     }
+    .nav::-webkit-scrollbar { display: none; }
+    /* Only see-through, not removed: keyboards and screen readers can still reach it. */
+    .nav.away { opacity: 0; pointer-events: none; }
     .nav::before { display: none; }
-    .nav a { padding: 10px 10px; white-space: nowrap; }
+    .nav a { padding: 0 10px; align-items: center; white-space: nowrap; }
+    .nav a:focus-visible { outline-offset: -3px; }
     .nav a::before { display: none; }
-    .nav a.active { color: var(--accent); }
+    .nav a.active { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
     .nav span { display: none; }
     .links { margin-top: 0; padding: 16px 0 0; }
     main { padding-top: 40px; }
@@ -285,7 +298,7 @@
   @media (max-width: 620px) {
     .bar { padding: 0 14px; }
     .bar-left .hide-sm, .bar kbd { display: none; }
-    .caps, .projects, .now { grid-template-columns: minmax(0, 1fr); }
+    .caps, .now { grid-template-columns: minmax(0, 1fr); }
     .toolkit div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     .job { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .case-body { padding: 0 0 20px; }
@@ -293,9 +306,17 @@
     .about .lead { font-size: 20px; }
     .about p { font-size: 17px; }
   }
+  /* Small phones: keep "open to roles" whole in the status bar. */
+  @media (max-width: 380px) {
+    .bar { padding: 0 10px; }
+    .bar, .bar-left, .bar-right { gap: 6px; }
+  }
+  @media (max-width: 350px) {
+    .bar-left strong { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .chev { transition: none; }
+    .chev, .nav { transition: none; }
   }
 </style>
 </head>
@@ -327,7 +348,7 @@
       <a href="#skills"><span>02</span>Skills</a>
       <a href="#experience"><span>03</span>Experience</a>
       <a href="#work"><span>04</span>Selected work</a>
-      <a href="#projects"><span>05</span>Personal projects</a>
+      <a href="#open-source"><span>05</span>Open source</a>
       <a href="#now"><span>06</span>Now</a>
     </nav>
 
@@ -397,13 +418,12 @@
 
       <h3 class="sub">Full toolkit</h3>
       <dl class="toolkit">
-        <div><dt>Languages</dt><dd>Java, JavaScript, SQL, Python, XML, C (learning)</dd></div>
+        <div><dt>Languages</dt><dd>Java, JavaScript, SQL, Python, XML</dd></div>
         <div><dt>Backend</dt><dd>REST API design, Node.js, Express, OAuth, JSON, AJAX</dd></div>
         <div><dt>Frontend</dt><dd>React, Marionette.js, HTML, CSS</dd></div>
         <div><dt>Data</dt><dd>Relational SQL, OrientDB (graph), SQLite</dd></div>
         <div><dt>Enterprise platforms</dt><dd>eQube-MI, eQube-BI (working knowledge), SAP, Solumina, Windchill, Cameo Systems Modeler, Siemens Insights Hub</dd></div>
         <div><dt>Tools</dt><dd>Git, Linux, tmux, Claude Code with parallel agents and git worktrees</dd></div>
-        <div><dt>Embedded</dt><dd>Keil Studio, Mbed, NXP LPC1768</dd></div>
       </dl>
     </section>
 
@@ -535,40 +555,21 @@
       </div>
     </section>
 
-    <section id="projects">
-      <div class="eyebrow">05 / personal projects</div>
-      <h2>Things I build on my own time</h2>
-      <p class="lede">Small products for problems I actually have.</p>
+    <section id="open-source">
+      <div class="eyebrow">05 / open source</div>
+      <h2>What I'm building in the open</h2>
+      <p class="lede">An ongoing project, free to use and open to contributions.</p>
 
-      <div class="projects">
-        <article class="project">
-          <header><h3>Happy Camper</h3><time>2026</time></header>
-          <p>Campsite planning app for searching, saving, and organizing reservations. A Node proxy keeps API keys off the client, and each integration lives in its own backend module.</p>
-          <ul class="chips"><li>React</li><li>Node.js</li><li>Express</li><li>Google OAuth</li></ul>
-          <div class="go"><a href="https://github.com/bxant/happy-camper" target="_blank" rel="noopener">Source</a></div>
-        </article>
-        <article class="project">
-          <header><h3>Spotify Curator</h3><time>2026</time></header>
-          <p>Suggests playlists from very large Liked Songs libraries, using play history, artist, genre, and musical key, then creates the ones you pick as private playlists.</p>
-          <ul class="chips"><li>TypeScript</li><li>Vite</li><li>Spotify Web API</li><li>OAuth PKCE</li><li>Vitest</li></ul>
-          <div class="go"><a href="https://github.com/bxant/spotify-curator" target="_blank" rel="noopener">Source</a></div>
-        </article>
-        <article class="project">
-          <header><h3>Meal Prepper</h3><time>2026</time></header>
-          <p>Local-first mobile app in active development. Turns recipes into shopping lists, with nutrition estimates from a bundled offline table based on USDA data.</p>
-          <ul class="chips"><li>React Native</li><li>Expo</li><li>TypeScript</li><li>SQLite</li></ul>
-          <div class="go"><a href="https://github.com/bxant/meal-prepper" target="_blank" rel="noopener">Source</a></div>
-        </article>
-        <article class="project">
-          <header><h3>Immersive Fractal Gallery</h3><time>2025</time></header>
-          <p>Full-screen fractal visuals that approximate patterns like the Julia set with CSS animation and gradients, so it stays lightweight in the browser.</p>
-          <ul class="chips"><li>HTML</li><li>CSS</li><li>Animation</li></ul>
-          <div class="go">
-            <a href="https://bxant.github.io/immersive-fractal-gallery/" target="_blank" rel="noopener">Live</a>
-            <a href="https://github.com/bxant/immersive-fractal-gallery" target="_blank" rel="noopener">Source</a>
-          </div>
-        </article>
-      </div>
+      <article class="project">
+        <header><h3>heyBuddy</h3><span class="tag">open source, ongoing</span></header>
+        <p>Free flashcard and American Sign Language (ASL) learning app for nonspeaking, autistic, and neurodivergent learners, and the people who learn with them. It has everyday signs in short clips, picture cards for asking, a talk board, and sets you make yourself, with no accounts, analytics, ads, or scores.</p>
+        <p>Contributions are welcome, and so are reviews by Deaf, autistic, and nonspeaking people.</p>
+        <ul class="chips"><li>TypeScript</li><li>React Native</li><li>Expo</li><li>Accessibility</li><li>MIT-licensed code</li></ul>
+        <div class="go">
+          <a href="https://bxant.github.io/heybuddy/" target="_blank" rel="noopener">Live</a>
+          <a href="https://github.com/bxant/heybuddy" target="_blank" rel="noopener">Source</a>
+        </div>
+      </article>
     </section>
 
     <section id="now">
@@ -576,8 +577,7 @@
       <h2>What I'm up to</h2>
       <div class="now">
         <div><b>looking for</b><p>Software engineering roles, especially backend, integration, or full-stack work.</p></div>
-        <div><b>building</b><p>Meal Prepper and Spotify Curator.</p></div>
-        <div><b>learning</b><p>C and embedded systems. Completed Arm's Embedded Systems Essentials series on edX.</p></div>
+        <div><b>building</b><p>heyBuddy, my ongoing open-source project.</p></div>
         <div><b>off the clock</b><p>Hiking, camping, running, guitar, and three cats: Mochi, Luna, and Kiko.</p></div>
       </div>
 
@@ -592,8 +592,8 @@
 </div>
 
 <dialog id="cmd" aria-label="Search this site">
-  <input id="cmd-input" type="text" placeholder="Jump to a section or link..." autocomplete="off" aria-label="Search">
-  <div id="cmd-list"></div>
+  <input id="cmd-input" type="text" placeholder="Jump to a section or link..." autocomplete="off" aria-label="Search" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="cmd-list">
+  <div id="cmd-list" role="listbox" aria-label="Results"></div>
 </dialog>
 
 <script>
@@ -602,7 +602,13 @@
 
   // Color theme
   var themeBtn = document.getElementById('theme');
-  function labelTheme() { themeBtn.textContent = root.dataset.theme === 'dark' ? 'light' : 'dark'; }
+  function labelTheme() {
+    var other = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    themeBtn.textContent = other;
+    themeBtn.setAttribute('aria-label', 'Switch to ' + other + ' theme');
+    // The phone browser's own bars follow the page color.
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
+  }
   function toggleTheme() {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
@@ -618,22 +624,163 @@
   tick();
   setInterval(tick, 30000);
 
-  // Highlight the section being read
-  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
-  function setActive(id) {
-    navLinks.forEach(function (a) {
-      var on = a.getAttribute('href') === '#' + id;
-      a.classList.toggle('active', on);
-      if (on) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
+  // Section links: a list on wide windows, a bar that slides and fades on narrow ones.
+  // Everything worth tuning is here. Distances are px of page scroll, times are ms.
+  var TUNE = {
+    hideAfter: 64,   // reading on (down) this far fades the bar out
+    showAfter: 28,   // moving back up this far brings it back; more than a finger wobble
+    peek: 1800,      // how long it shows when a new section starts
+    fade: 250,       // length of the fade itself
+    readLine: 190,   // a section is "current" once its top is this close to the top of the window
+    slack: 48,       // extra distance back before the previous section is current again
+    edge: 32,        // this close to the end counts as the end
+    tail: 120,       // least scroll given to each of the last sections when the page ends before they reach the top
+    settle: 200      // a jump is over once the page has been still this long
+  };
+  var nav = document.querySelector('.nav');
+  var navLinks = Array.prototype.slice.call(nav.querySelectorAll('a'));
+  var sections = navLinks.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+  var last = sections.length - 1;
+  var narrow = window.matchMedia('(max-width: 960px)');
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var current = 0;
+  var away = false;       // the bar is faded out
+  var touching = false;   // a finger is on the bar
+  var jumping = false;    // the page is on its way to a chosen section
+  var low = 0, high = 0;  // scroll range since the bar last changed
+  var lastY = 0;
+  var peekTimer = 0, jumpTimer = 0, queued = false;
+
+  // Clamped, so the bounce past either end does not count as scrolling.
+  function maxY() { return Math.max(root.scrollHeight - window.innerHeight, 0); }
+  function pageY() { return Math.min(Math.max(window.scrollY, 0), maxY()); }
+  function resetTravel() { low = high = pageY(); }
+
+  function center(link, smooth) {
+    nav.scrollTo({
+      left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2,
+      behavior: smooth && !calm.matches ? 'smooth' : 'auto'
     });
   }
-  setActive('about');
-  if ('IntersectionObserver' in window) {
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { setActive(e.target.id); } });
-    }, { rootMargin: '-25% 0px -70% 0px' });
-    document.querySelectorAll('main section').forEach(function (s) { observer.observe(s); });
+  function setActive(i) {
+    current = i;
+    navLinks.forEach(function (a, n) {
+      a.classList.toggle('active', n === i);
+      if (n === i) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
+    });
+    center(navLinks[i], true);
   }
+
+  function showBar(briefly) {
+    clearTimeout(peekTimer);
+    peekTimer = briefly ? setTimeout(function () { peekTimer = 0; hideBar(); }, TUNE.peek) : 0;
+    if (away) { center(navLinks[current], false); }
+    away = false;
+    nav.classList.remove('away');
+    resetTravel();
+  }
+  function hideBar() {
+    if (!narrow.matches || touching || jumping || atTop() || atEnd() || nav.querySelector(':focus-visible')) { return; }
+    clearTimeout(peekTimer);
+    peekTimer = 0;
+    away = true;
+    nav.classList.add('away');
+    resetTravel();
+  }
+
+  // The links after the bar tell whether it is still in its own place in the page or already stuck.
+  var after = document.querySelector('.links');
+  function atTop() { return after.getBoundingClientRect().top >= parseFloat(getComputedStyle(nav).top) + nav.offsetHeight; }
+  function nearEnd() { return pageY() >= maxY() - TUNE.edge; }
+  // On short screens the last heading can come to rest under the bar. The bar then stays out of its way.
+  function atEnd() { return nearEnd() && !meetsHeading(); }
+
+  // Reading on brings a heading up to the bar. The extra bar height gives the fade time to finish.
+  var headings = Array.prototype.slice.call(document.querySelectorAll('main h2, main h3'));
+  function meetsHeading() {
+    var bar = nav.getBoundingClientRect();
+    return headings.some(function (h) {
+      var box = h.getBoundingClientRect();
+      return box.top < bar.bottom + bar.height && box.bottom > bar.top;
+    });
+  }
+
+  // Where section i becomes current. Short last sections can't scroll up to readLine, so they get their turn before the end.
+  function startOf(i) {
+    var top = sections[i].getBoundingClientRect().top + window.scrollY;
+    return Math.min(top - TUNE.readLine, maxY() - TUNE.edge - (last - i) * TUNE.tail);
+  }
+  function findSection() {
+    var y = pageY();
+    var i = last;
+    while (i > 0 && y < startOf(i)) { i--; }
+    return i < current && y >= startOf(current) - TUNE.slack ? current : i;
+  }
+
+  function onScroll() {
+    queued = false;
+    var y = pageY();
+    var goingUp = y < lastY;
+    lastY = y;
+    if (jumping) { resetTravel(); return; }
+    low = Math.min(low, y);
+    high = Math.max(high, y);
+    var next = findSection();
+    if (next !== current) {
+      showBar(!goingUp);
+      setActive(next);
+    }
+    if (atTop() || atEnd()) { showBar(); }
+    else if (away || peekTimer) {
+      if (high - y >= TUNE.showAfter) { showBar(); }
+      else if (peekTimer && !goingUp && meetsHeading()) { hideBar(); }
+    }
+    else if (y - low >= TUNE.hideAfter || (!goingUp && nearEnd())) { hideBar(); }
+  }
+
+  // While jumping, the chosen section stays highlighted instead of every one passed on the way.
+  function startJump(id) {
+    jumping = true;
+    showBar();
+    setActive(sections.indexOf(document.getElementById(id)));
+    landIn(TUNE.settle * 3);
+  }
+  function landIn(ms) { clearTimeout(jumpTimer); jumpTimer = setTimeout(land, ms); }
+  function land() { clearTimeout(jumpTimer); jumping = false; resetTravel(); }
+
+  var passive = { passive: true };
+  window.addEventListener('scroll', function () {
+    if (jumping) { landIn(TUNE.settle); }
+    if (!queued) { queued = true; requestAnimationFrame(onScroll); }
+  }, passive);
+  ['touchstart', 'wheel'].forEach(function (type) {
+    window.addEventListener(type, function () { if (jumping) { land(); } }, passive);
+  });
+  nav.addEventListener('click', function (e) {
+    var link = e.target.closest('a');
+    if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey) { startJump(link.hash.slice(1)); }
+  });
+  nav.addEventListener('focusin', function (e) {
+    if (e.target.matches(':focus-visible')) { showBar(); center(e.target, false); }
+  });
+  nav.addEventListener('touchstart', function () { touching = true; showBar(); }, passive);
+  ['touchend', 'touchcancel'].forEach(function (type) {
+    nav.addEventListener(type, function () { touching = false; resetTravel(); }, passive);
+  });
+  nav.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { showBar(); } }, passive);
+  // Width only: a phone browser hiding its address bar also fires resize.
+  var width = root.clientWidth;
+  window.addEventListener('resize', function () {
+    if (root.clientWidth === width) { return; }
+    width = root.clientWidth;
+    showBar();
+    center(navLinks[current], false);
+  });
+
+  nav.style.setProperty('--fade', TUNE.fade + 'ms');
+  lastY = pageY();
+  resetTravel();
+  setActive(findSection());
 
   // Command palette
   var dialog = document.getElementById('cmd');
@@ -642,15 +789,15 @@
   var isMac = /Mac|iPhone|iPad/.test(navigator.platform);
   document.getElementById('cmd-key').textContent = isMac ? '⌘K' : 'Ctrl K';
 
-  function jump(id) { return function () { document.getElementById(id).scrollIntoView(); }; }
+  function jump(id) { return function () { startJump(id); document.getElementById(id).scrollIntoView(); }; }
   function open(url) { return function () { window.open(url, '_blank', 'noopener'); }; }
   var commands = [
     { label: 'About', hint: 'section', keys: 'intro bio', run: jump('about') },
     { label: 'Skills', hint: 'section', keys: 'java sql rest api react toolkit stack', run: jump('skills') },
     { label: 'Experience', hint: 'section', keys: 'eq technologic waymo uci education', run: jump('experience') },
     { label: 'Selected work', hint: 'section', keys: 'case studies migration alcon rolls-royce northrop', run: jump('work') },
-    { label: 'Personal projects', hint: 'section', keys: 'happy camper spotify meal prepper fractal', run: jump('projects') },
-    { label: 'Now', hint: 'section', keys: 'contact hire learning', run: jump('now') },
+    { label: 'Open source', hint: 'section', keys: 'heybuddy asl sign language flashcards accessibility project', run: jump('open-source') },
+    { label: 'Now', hint: 'section', keys: 'contact hire', run: jump('now') },
     { label: 'GitHub', hint: 'link', keys: 'code bxant', run: open('https://github.com/bxant') },
     { label: 'LinkedIn', hint: 'link', keys: 'profile', run: open('https://www.linkedin.com/in/bryant-flores-9510b61bb/') },
     { label: 'Send an email', hint: 'link', keys: 'contact mail', run: function () { location.href = 'mailto:bryant.flores.07@gmail.com'; } },
@@ -664,9 +811,12 @@
     shown = commands.filter(function (c) { return (c.label + ' ' + c.keys).toLowerCase().indexOf(q) !== -1; });
     selected = Math.min(selected, Math.max(shown.length - 1, 0));
     list.textContent = '';
+    input.removeAttribute('aria-activedescendant');
     if (!shown.length) {
       var none = document.createElement('div');
       none.className = 'cmd-empty';
+      none.setAttribute('role', 'option');
+      none.setAttribute('aria-disabled', 'true');
       none.textContent = 'No matches';
       list.appendChild(none);
       return;
@@ -675,7 +825,10 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.tabIndex = -1;
-      if (i === selected) { b.className = 'sel'; }
+      b.id = 'cmd-' + i;
+      b.setAttribute('role', 'option');
+      b.setAttribute('aria-selected', String(i === selected));
+      if (i === selected) { b.className = 'sel'; input.setAttribute('aria-activedescendant', b.id); }
       var name = document.createElement('span');
       name.textContent = c.label;
       var hint = document.createElement('small');

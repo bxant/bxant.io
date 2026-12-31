@@ -1,2 +1,2 @@
 # bxant.io
-website domain for personal projects
+Personal portfolio site for Bryant Flores, live at https://bxant.github.io/bxant.io/
