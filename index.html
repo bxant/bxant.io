@@ -692,7 +692,9 @@
   // The links after the bar tell whether it is still in its own place in the page or already stuck.
   var after = document.querySelector('.links');
   function atTop() { return after.getBoundingClientRect().top >= parseFloat(getComputedStyle(nav).top) + nav.offsetHeight; }
-  function atEnd() { return pageY() >= maxY() - TUNE.edge; }
+  function nearEnd() { return pageY() >= maxY() - TUNE.edge; }
+  // On short screens the last heading can come to rest under the bar. The bar then stays out of its way.
+  function atEnd() { return nearEnd() && !meetsHeading(); }
 
   // Reading on brings a heading up to the bar. The extra bar height gives the fade time to finish.
   var headings = Array.prototype.slice.call(document.querySelectorAll('main h2, main h3'));
@@ -734,7 +736,7 @@
       if (high - y >= TUNE.showAfter) { showBar(); }
       else if (peekTimer && !goingUp && meetsHeading()) { hideBar(); }
     }
-    else if (y - low >= TUNE.hideAfter) { hideBar(); }
+    else if (y - low >= TUNE.hideAfter || (!goingUp && nearEnd())) { hideBar(); }
   }
 
   // While jumping, the chosen section stays highlighted instead of every one passed on the way.
